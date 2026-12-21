@@ -5,7 +5,7 @@ document.head.appendChild(jszipScript);
 Object.assign(document.body.style, {
   backgroundColor: "#1e1e1e",
   color: "#c8c8c8",
-  fontFamily: "sans-serif",
+  fontFamily: "helvetica",
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
