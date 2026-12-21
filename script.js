@@ -39,7 +39,7 @@ extractBtn.addEventListener("mouseleave", () => {
 });
 
 const statusText = document.createElement("p");
-statusText.textContent = "Click this button to extract your scratch project.";
+statusText.textContent = "...";
 Object.assign(statusText.style, {
   marginTop: "20px",
   fontSize: "14px",
