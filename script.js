@@ -16,7 +16,7 @@ fileInput.accept = ".sb3";
 fileInput.hidden = true;
 
 const extractBtn = document.createElement("button");
-extractBtn.textContent = "Extract .sb3 JSON";
+extractBtn.textContent = "Extract a .sb3 from your computer to its former .json state.";
 extractBtn.disabled = true;
 
 Object.assign(extractBtn.style, {
@@ -56,7 +56,7 @@ jszipScript.src =
 
 jszipScript.onload = () => {
   extractBtn.disabled = false;
-  statusText.textContent = "Choose an .sb3 file to extract.";
+  statusText.textContent = "Choose a .sb3 file to extract.";
   statusText.style.color = "#64dc64";
 };
 
