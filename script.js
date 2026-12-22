@@ -16,7 +16,7 @@ fileInput.accept = ".sb3";
 fileInput.hidden = true;
 
 const extractBtn = document.createElement("button");
-extractBtn.textContent = "Extract a .sb3 from your computer to its former .json state.";
+extractBtn.textContent = "Extract a .sb3 from your computer to a .json";
 extractBtn.disabled = true;
 
 Object.assign(extractBtn.style, {
@@ -63,7 +63,7 @@ jszipScript.onload = () => {
 jszipScript.onerror = () => {
   statusText.textContent =
     "Could not load unzip support. Check your internet connection and reload.";
-  statusText.style.color = "#ff6464";
+  statusText.style.color = "#D3D3D3";
 };
 
 document.head.appendChild(jszipScript);
