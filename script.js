@@ -1,7 +1,3 @@
-const jszipScript = document.createElement("script");
-jszipScript.src = "https://cloudflare.com";
-document.head.appendChild(jszipScript);
-
 Object.assign(document.body.style, {
   backgroundColor: "#1e1e1e",
   color: "#c8c8c8",
@@ -21,6 +17,8 @@ fileInput.hidden = true;
 
 const extractBtn = document.createElement("button");
 extractBtn.textContent = "Extract .sb3 JSON";
+extractBtn.disabled = true;
+
 Object.assign(extractBtn.style, {
   backgroundColor: "#4682b4",
   color: "white",
@@ -32,14 +30,17 @@ Object.assign(extractBtn.style, {
 });
 
 extractBtn.addEventListener("mouseenter", () => {
-  extractBtn.style.backgroundColor = "#64a0d2";
+  if (!extractBtn.disabled) {
+    extractBtn.style.backgroundColor = "#64a0d2";
+  }
 });
+
 extractBtn.addEventListener("mouseleave", () => {
   extractBtn.style.backgroundColor = "#4682b4";
 });
 
 const statusText = document.createElement("p");
-statusText.textContent = "...";
+statusText.textContent = "Loading unzip support...";
 Object.assign(statusText.style, {
   marginTop: "20px",
   fontSize: "14px",
@@ -49,20 +50,32 @@ Object.assign(statusText.style, {
 
 document.body.append(fileInput, extractBtn, statusText);
 
+const jszipScript = document.createElement("script");
+jszipScript.src =
+  "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+
+jszipScript.onload = () => {
+  extractBtn.disabled = false;
+  statusText.textContent = "Choose an .sb3 file to extract.";
+  statusText.style.color = "#64dc64";
+};
+
+jszipScript.onerror = () => {
+  statusText.textContent =
+    "Could not load unzip support. Check your internet connection and reload.";
+  statusText.style.color = "#ff6464";
+};
+
+document.head.appendChild(jszipScript);
+
 extractBtn.addEventListener("click", () => {
   fileInput.value = "";
   fileInput.click();
 });
 
 fileInput.addEventListener("change", async (event) => {
-  const file = event.target.files[0];
+  const file = event.target.files?.[0];
   if (!file) return;
-
-  if (typeof JSZip === "undefined") {
-    statusText.textContent = "Loading unzip library, try again in a second.";
-    statusText.style.color = "#ffd700";
-    return;
-  }
 
   statusText.textContent = "Extracting...";
   statusText.style.color = "#ffd700";
@@ -72,12 +85,16 @@ fileInput.addEventListener("change", async (event) => {
     const projectFile = zip.file("project.json");
 
     if (!projectFile) {
-      statusText.textContent = "Error: No project.json found inside this .sb3 file.";
+      statusText.textContent =
+        "Error: No project.json found inside this .sb3 file.";
       statusText.style.color = "#ff6464";
       return;
     }
 
-    const jsonBlob = await projectFile.async("blob");
+    const jsonText = await projectFile.async("string");
+    const jsonBlob = new Blob([jsonText], {
+      type: "application/json"
+    });
     const downloadUrl = URL.createObjectURL(jsonBlob);
     const outputName = file.name.replace(/\.sb3$/i, "") + ".json";
 
@@ -86,14 +103,18 @@ fileInput.addEventListener("change", async (event) => {
     link.download = outputName;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(downloadUrl);
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
 
     statusText.textContent = `Saved to Downloads: ${outputName}`;
     statusText.style.color = "#64dc64";
-  } catch (err) {
-    const cleanError = String(err.message || err).replace(/\n/g, " ").slice(0, 60);
-    statusText.textContent = `Failed: ${cleanError}`;
+  } catch (error) {
+    const message = String(error?.message || error)
+      .replace(/\n/g, " ")
+      .slice(0, 100);
+
+    statusText.textContent = `Failed: ${message}`;
     statusText.style.color = "#ff6464";
   }
 });
